@@ -98,6 +98,17 @@ class InferenceEngine:
             kwargs["threads"] = 2
 
         self._model = LuxTTS(MODEL_REPO, **kwargs)
+
+        # Forzar idioma español en el transcriber (Whisper) del modelo
+        transcriber = getattr(self._model, "transcriber", None)
+        if transcriber is not None:
+            gen_cfg = getattr(getattr(transcriber, "model", None), "generation_config", None)
+            if gen_cfg is not None:
+                gen_cfg.language = "es"
+                gen_cfg.task = "transcribe"
+                gen_cfg.forced_decoder_ids = None
+                logger.info("Transcriber language set to Spanish (es).")
+
         dt = time.perf_counter() - t0
         logger.info("Model loaded in %.1f s", dt)
 
